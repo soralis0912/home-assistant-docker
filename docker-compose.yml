@@ -1,0 +1,30 @@
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    volumes:
+      - ./home-assistant/config:/config
+      - ./home-assistant/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
+    network_mode: "service:tailscale"
+    privileged: true
+    environment:
+      TZ: Asia/Tokyo
+
+  tailscale:
+    image: tailscale/tailscale:stable
+    hostname: home-assistant
+    environment:
+      TS_SERVE_CONFIG: /config/home-assistant.json
+      TS_STATE_DIR: /var/lib/tailscale
+    volumes:
+      - ./tailscale/state:/var/lib/tailscale
+      - ./tailscale/config:/config
+      - /dev/net/tun:/dev/net/tun
+    env_file:
+      - .env
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    restart: unless-stopped
