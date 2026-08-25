@@ -1,0 +1,18 @@
+# --- secrets / local config ---
+.env
+
+# --- runtime state (bind mounts) ---
+home-assistant/config/
+home-assistant/localtime
+tailscale/state/
+tailscale/config/
+
+# --- mosquitto ---
+# mosquitto.conf は追跡する。認証情報と実データは追跡しない。
+mosquitto/config/passwd
+# data/log は空ディレクトリを残す。docker に自動生成させると root 所有になり、
+# uid 1883 で動く mosquitto が書けずに起動失敗する。
+mosquitto/data/*
+!mosquitto/data/.gitkeep
+mosquitto/log/*
+!mosquitto/log/.gitkeep
